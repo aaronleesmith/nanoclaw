@@ -1,0 +1,14 @@
+skill: ynab
+version: 1.0.0
+description: "YNAB (You Need A Budget) integration via Personal Access Token"
+core_version: 0.1.0
+adds: []
+modifies:
+  - src/container-runner.ts
+  - container/agent-runner/src/index.ts
+structured:
+  env_additions:
+    - YNAB_API_KEY
+conflicts: []
+depends: []
+test: "npx vitest run .claude/skills/add-ynab/tests/ynab.test.ts"
