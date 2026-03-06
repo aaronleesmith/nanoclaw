@@ -47,11 +47,25 @@ Apply the changes described in `modify/container/agent-runner/src/index.ts.inten
 
 **Important**: The explicit `env` block is required because `sdkEnv` is NOT set on `process.env` — secrets are kept isolated so Bash subprocesses can't see them. Without the explicit env pass-through, the MCP server subprocess wouldn't have the API key.
 
-### 3. Record in state
+### 3. Ensure `bun` and `unzip` are in the container Dockerfile
+
+The `@stephendolan/ynab-cli` package requires `bun` as its runtime (`#!/usr/bin/env bun`). If `bun` is not already installed in `container/Dockerfile`:
+
+- Add `unzip` to the `apt-get install` list (bun's installer requires it)
+- Add these lines after the apt-get block and before the npm global install:
+  ```dockerfile
+  # Install bun (needed by @stephendolan/ynab-cli and other MCP servers)
+  RUN curl -fsSL https://bun.sh/install | BUN_INSTALL=/usr/local bash
+  ENV PATH="/usr/local/bin:${PATH}"
+  ```
+
+`BUN_INSTALL=/usr/local` is required so bun lands in a shared path accessible to the `node` user at runtime (the Dockerfile builds as root but runs as `node`).
+
+### 4. Record in state
 
 Add `ynab` to `.nanoclaw/state.yaml` under `applied_skills`.
 
-### 4. Validate
+### 5. Validate
 
 ```bash
 npm run build
@@ -92,7 +106,7 @@ rm -r data/sessions/*/agent-runner-src 2>/dev/null || true
 
 ### Rebuild and restart
 
-Rebuild the container (agent-runner changed):
+Rebuild the container (Dockerfile changed for bun, agent-runner changed for YNAB MCP server):
 
 ```bash
 cd container && ./build.sh
@@ -144,14 +158,21 @@ echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | YNAB_API_KEY=your-token-
 - Verify the `ynab` MCP server is in `container/agent-runner/src/index.ts`
 - Check container logs: `cat groups/main/logs/container-*.log | tail -50`
 
-### npx / @napi-rs/keyring issues
+### `bun: No such file or directory` in container
 
-The `@stephendolan/ynab-cli` package uses `@napi-rs/keyring` which requires `libsecret` on Linux. Inside the container (no `libsecret`), the keyring import gracefully returns `null` and falls back to the `YNAB_API_KEY` env var. If this somehow causes a hard crash:
+The `@stephendolan/ynab-cli` uses `#!/usr/bin/env bun` as its shebang. If bun isn't installed in the container, the MCP server silently fails and the agent gets "unauthorized" errors (because the server never starts, so no API key is ever used).
 
-1. Add `libsecret-1-dev` to the container Dockerfile
-2. Rebuild: `cd container && ./build.sh`
+Fix: ensure Phase 2 step 3 (bun in Dockerfile) was applied, then rebuild:
 
-Alternatively, pre-install the package in `container/agent-runner/package.json` to avoid npx cold-start latency.
+```bash
+cd container && ./build.sh
+```
+
+Verify bun is accessible to the node user:
+
+```bash
+docker run --rm --entrypoint bun nanoclaw-agent-aarons:latest --version
+```
 
 ## Removal
 
@@ -159,5 +180,6 @@ Alternatively, pre-install the package in `container/agent-runner/package.json` 
 2. Remove `ynab` MCP server and `'mcp__ynab__*'` from `container/agent-runner/src/index.ts`
 3. Remove `ynab` from `.nanoclaw/state.yaml`
 4. Remove `YNAB_API_KEY=...` line from `.env`
-5. Clear stale agent-runner copies: `rm -r data/sessions/*/agent-runner-src 2>/dev/null || true`
-6. Rebuild: `cd container && ./build.sh && cd .. && npm run build && launchctl kickstart -k gui/$(id -u)/com.nanoclaw` (macOS) or `systemctl --user restart nanoclaw` (Linux)
+5. (Optional) Remove `bun` and `unzip` from `container/Dockerfile` if no other skills need them
+6. Clear stale agent-runner copies: `rm -r data/sessions/*/agent-runner-src 2>/dev/null || true`
+7. Rebuild: `cd container && ./build.sh && cd .. && npm run build && launchctl kickstart -k gui/$(id -u)/com.nanoclaw` (macOS) or `systemctl --user restart nanoclaw` (Linux)
