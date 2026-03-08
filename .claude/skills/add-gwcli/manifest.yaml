@@ -1,0 +1,14 @@
+skill: gwcli
+version: 1.0.0
+description: "Google Workspace CLI integration via googleworkspace/cli repo"
+core_version: 0.1.0
+adds:
+  - container/skills/gwcli/SKILL.md
+modifies:
+  - src/container-runner.ts
+  - container/Dockerfile
+structured:
+  npm_dependencies: {}
+conflicts: []
+depends: []
+test: "npm run build"
