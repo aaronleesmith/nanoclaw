@@ -488,13 +488,19 @@ async function main(): Promise<void> {
     'TWILIO_PHONE_NUMBER',
     'SMS_WEBHOOK_PORT',
   ]);
-  if (smsEnv.TWILIO_ACCOUNT_SID && smsEnv.TWILIO_AUTH_TOKEN && smsEnv.TWILIO_PHONE_NUMBER) {
+  if (
+    smsEnv.TWILIO_ACCOUNT_SID &&
+    smsEnv.TWILIO_AUTH_TOKEN &&
+    smsEnv.TWILIO_PHONE_NUMBER
+  ) {
     const sms = new SmsChannel(
       {
         accountSid: smsEnv.TWILIO_ACCOUNT_SID,
         authToken: smsEnv.TWILIO_AUTH_TOKEN,
         twilioNumber: smsEnv.TWILIO_PHONE_NUMBER,
-        webhookPort: smsEnv.SMS_WEBHOOK_PORT ? parseInt(smsEnv.SMS_WEBHOOK_PORT, 10) : undefined,
+        webhookPort: smsEnv.SMS_WEBHOOK_PORT
+          ? parseInt(smsEnv.SMS_WEBHOOK_PORT, 10)
+          : undefined,
       },
       channelOpts,
     );

@@ -69,10 +69,7 @@ export class SmsChannel implements Channel {
 
       this.server.listen(this.webhookPort, () => {
         this.connected = true;
-        logger.info(
-          { port: this.webhookPort },
-          'SMS webhook server listening',
-        );
+        logger.info({ port: this.webhookPort }, 'SMS webhook server listening');
         console.log(`\n  SMS channel active on port ${this.webhookPort}`);
         console.log(
           `  Configure your Twilio webhook URL to: http://<your-host>:${this.webhookPort}/sms\n`,
