@@ -148,6 +148,17 @@ agent-browser wait --load networkidle
 agent-browser snapshot -i  # Check result
 ```
 
+## Bot-detection-sensitive sites (LinkedIn, etc.)
+
+Some sites detect headless browsers. Use the `/app/with-display.sh` wrapper to run Chromium with a virtual display (Xvfb), which avoids headless fingerprinting:
+
+```bash
+/app/with-display.sh agent-browser --profile /workspace/group/browser-profile open "<url>"
+/app/with-display.sh agent-browser --profile /workspace/group/browser-profile snapshot
+```
+
+Always combine with `--profile` so the session (cookies, localStorage) is reused across container runs.
+
 ## Example: Data extraction
 
 ```bash
