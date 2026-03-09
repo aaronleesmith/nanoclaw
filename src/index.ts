@@ -8,6 +8,7 @@ import {
   POLL_INTERVAL,
   TRIGGER_PATTERN,
 } from './config.js';
+import { SmsChannel } from './channels/sms.js';
 import { WhatsAppChannel } from './channels/whatsapp.js';
 import {
   ContainerOutput,
@@ -19,6 +20,7 @@ import {
   cleanupOrphans,
   ensureContainerRuntimeRunning,
 } from './container-runtime.js';
+import { readEnvFile } from './env.js';
 import {
   getAllChats,
   getAllRegisteredGroups,
@@ -478,6 +480,27 @@ async function main(): Promise<void> {
   whatsapp = new WhatsAppChannel(channelOpts);
   channels.push(whatsapp);
   await whatsapp.connect();
+
+  // SMS channel (optional — only if Twilio credentials are configured)
+  const smsEnv = readEnvFile([
+    'TWILIO_ACCOUNT_SID',
+    'TWILIO_AUTH_TOKEN',
+    'TWILIO_PHONE_NUMBER',
+    'SMS_WEBHOOK_PORT',
+  ]);
+  if (smsEnv.TWILIO_ACCOUNT_SID && smsEnv.TWILIO_AUTH_TOKEN && smsEnv.TWILIO_PHONE_NUMBER) {
+    const sms = new SmsChannel(
+      {
+        accountSid: smsEnv.TWILIO_ACCOUNT_SID,
+        authToken: smsEnv.TWILIO_AUTH_TOKEN,
+        twilioNumber: smsEnv.TWILIO_PHONE_NUMBER,
+        webhookPort: smsEnv.SMS_WEBHOOK_PORT ? parseInt(smsEnv.SMS_WEBHOOK_PORT, 10) : undefined,
+      },
+      channelOpts,
+    );
+    channels.push(sms);
+    await sms.connect();
+  }
 
   // Start subsystems (independently of connection handler)
   startSchedulerLoop({
