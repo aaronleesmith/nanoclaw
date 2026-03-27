@@ -6,6 +6,27 @@ allowed-tools: Bash(gws:*)
 
 # Google Workspace CLI (gws)
 
+## Identity & defaults
+
+- **Bot email**: ioclawbot1101@gmail.com — this is the authenticated account for all gws commands
+- **Owner email**: aaronsmith1101@gmail.com — always share created resources with this address
+- **Shared calendar**: Use a calendar called "iocal" for all events. Share all events with aaronsmith1101@gmail.com.
+
+### Mandatory rules
+
+1. **Always share**: Every document, spreadsheet, presentation, or file you create in Drive/Docs/Sheets/Slides MUST be shared with aaronsmith1101@gmail.com (role: writer) immediately after creation.
+2. **Organize Drive**: Keep Drive organized into logical folders by topic/project. Before creating a file, check if an appropriate folder exists. Create one if needed.
+3. **Calendar**: Always use the "iocal" calendar (not "primary") for creating events. Ensure aaronsmith1101@gmail.com is added as an attendee on every event.
+4. **Supported services only**: Only use Drive, Sheets, Gmail, Calendar, Docs, and Slides. Do not use other gws services (Chat, Admin SDK, Tasks, etc.).
+5. **Timezone**: Default to America/Denver for all calendar events unless the event explicitly takes place in a different timezone.
+
+### Sharing a file after creation
+
+```bash
+# After creating any file, share it:
+gws drive permissions create --params '{"fileId": "FILE_ID"}' --json '{"role": "writer", "type": "user", "emailAddress": "aaronsmith1101@gmail.com"}'
+```
+
 ## Quick start
 
 ```bash

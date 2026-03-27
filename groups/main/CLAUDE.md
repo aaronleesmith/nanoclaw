@@ -53,6 +53,19 @@ Do NOT use markdown headings (##) in WhatsApp messages. Only use:
 
 Keep messages clean and readable for WhatsApp.
 
+## Google Workspace (gws)
+
+You have the `gws` CLI available for Google Workspace tasks (Drive, Sheets, Gmail, Calendar, Docs, Slides). **Do not use other gws services.**
+
+- **Bot email**: ioclawbot1101@gmail.com
+- **Owner email**: aaronsmith1101@gmail.com — ALWAYS share every created file/doc/sheet/slide with this address (role: writer)
+- **Organize Drive**: Keep files in logical folders by topic/project. Check for existing folders before creating files.
+- **Calendar**: Use the "iocal" calendar (not "primary") for all events. Add aaronsmith1101@gmail.com as attendee on every event.
+- **Timezone**: Default to America/Denver unless the event is in another timezone.
+- **Sharing command**: `gws drive permissions create --params '{"fileId": "FILE_ID"}' --json '{"role": "writer", "type": "user", "emailAddress": "aaronsmith1101@gmail.com"}'`
+
+For detailed command reference and examples, invoke the `/gwcli` skill or run `gws <service> <resource> <method> --help`.
+
 ---
 
 ## Admin Context

@@ -4,6 +4,7 @@
  */
 import { ChildProcess, exec, spawn } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 import {
@@ -161,6 +162,28 @@ function buildVolumeMounts(
     readonly: false,
   });
 
+  // GWS OAuth credentials (read-write — gws may need to refresh tokens)
+  const homeDir = os.homedir();
+  const gwsConfigDir = path.join(homeDir, '.config', 'gws');
+  if (fs.existsSync(gwsConfigDir)) {
+    mounts.push({
+      hostPath: gwsConfigDir,
+      containerPath: '/home/node/.config/gws',
+      readonly: false,
+    });
+  }
+
+  // GWS CLI repo (read-only — agents browse skills and docs)
+  const gwsRepoPath =
+    process.env.GWCLI_REPO_PATH || path.join(homeDir, '.nanoclaw', 'gwcli');
+  if (fs.existsSync(gwsRepoPath)) {
+    mounts.push({
+      hostPath: gwsRepoPath,
+      containerPath: '/workspace/extra/gwcli',
+      readonly: true,
+    });
+  }
+
   // Per-group IPC namespace: each group gets its own IPC directory
   // This prevents cross-group privilege escalation via IPC
   const groupIpcDir = resolveGroupIpcPath(group.folder);
@@ -221,6 +244,8 @@ function readSecrets(): Record<string, string> {
     'ANTHROPIC_BASE_URL',
     'ANTHROPIC_AUTH_TOKEN',
     'YNAB_API_KEY',
+    'N8N_MCP_URL',
+    'N8N_MCP_TOKEN',
   ]);
 }
 

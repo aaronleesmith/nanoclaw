@@ -433,7 +433,8 @@ async function runQuery(
         'TodoWrite', 'ToolSearch', 'Skill',
         'NotebookEdit',
         'mcp__nanoclaw__*',
-        'mcp__ynab__*'
+        'mcp__ynab__*',
+        'mcp__n8n__*',
       ],
       env: sdkEnv,
       permissionMode: 'bypassPermissions',
@@ -454,6 +455,13 @@ async function runQuery(
           args: ['-y', '@stephendolan/ynab-cli', 'mcp'],
           env: {
             YNAB_API_KEY: sdkEnv.YNAB_API_KEY || '',
+          },
+        },
+        n8n: {
+          type: 'http',
+          url: sdkEnv.N8N_MCP_URL || '',
+          headers: {
+            Authorization: `Bearer ${sdkEnv.N8N_MCP_TOKEN || ''}`,
           },
         },
       },

@@ -1,0 +1,15 @@
+skill: n8n
+version: 1.0.0
+description: "n8n workflow automation integration via MCP Server trigger node (HTTP transport)"
+core_version: 0.1.0
+adds: []
+modifies:
+  - src/container-runner.ts
+  - container/agent-runner/src/index.ts
+structured:
+  env_additions:
+    - N8N_MCP_URL
+    - N8N_MCP_TOKEN
+conflicts: []
+depends: []
+test: "npx vitest run .claude/skills/add-n8n/tests/n8n.test.ts"
